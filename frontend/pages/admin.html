@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel – LocalHire</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+      <a href="/" class="navbar-logo">Local<span>Hire</span> <small style="font-size:0.6em;color:var(--text-gray);">ADMIN</small></a>
+    </div>
+    <div class="navbar-links">
+      <a href="#" id="nav-logout" class="btn btn-outline btn-sm">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dashboard">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-user-name">Admin Panel</div>
+      <div class="sidebar-user-role">Super Admin</div>
+    </div>
+    <nav class="sidebar-menu">
+      <a href="#" id="nav-overview" onclick="showSection('overview')">📊 Dashboard</a>
+      <a href="#" id="nav-users" onclick="showSection('users')">👥 All Users</a>
+      <a href="#" id="nav-jobs" onclick="showSection('jobs')">💼 All Jobs</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div id="alert-container"></div>
+
+    <!-- OVERVIEW -->
+    <div id="section-overview">
+      <div class="page-header"><h2>Admin Dashboard</h2><p>Overview of LocalHire platform</p></div>
+      <div class="admin-stats">
+        <div class="admin-stat-card"><div class="admin-stat-number" id="stat-users">-</div><div class="admin-stat-label">Total Users</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-number" id="stat-workers">-</div><div class="admin-stat-label">Workers</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-number" id="stat-employers">-</div><div class="admin-stat-label">Employers</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-number" id="stat-jobs">-</div><div class="admin-stat-label">Active Jobs</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-number" id="stat-applications">-</div><div class="admin-stat-label">Applications</div></div>
+      </div>
+    </div>
+
+    <!-- ALL USERS -->
+    <div id="section-users" class="hidden">
+      <div class="page-header"><h2>All Users</h2><p>View and manage all registered users</p></div>
+      <div class="table-wrapper">
+        <table id="users-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Location</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody id="users-tbody"><tr><td colspan="6" style="text-align:center">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALL JOBS -->
+    <div id="section-jobs" class="hidden">
+      <div class="page-header"><h2>All Jobs</h2><p>View and remove inappropriate job postings</p></div>
+      <div class="table-wrapper">
+        <table id="jobs-table">
+          <thead><tr><th>Title</th><th>Employer</th><th>Location</th><th>Salary</th><th>Posted</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="jobs-tbody"><tr><td colspan="7" style="text-align:center">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+  if (!isLoggedIn()) window.location.href = '/pages/login.html';
+  const currentUser = getUser();
+  if (currentUser && currentUser.role !== 'admin') {
+    alert('Admin access only!');
+    window.location.href = '/';
+  }
+  document.getElementById('nav-logout').onclick = logout;
+  setupMobileSidebar();
+
+  function showSection(section) {
+    document.querySelectorAll('[id^="section-"]').forEach(el => el.classList.add('hidden'));
+    document.getElementById(`section-${section}`).classList.remove('hidden');
+    document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+    document.getElementById(`nav-${section}`)?.classList.add('active');
+    document.getElementById('sidebar').classList.remove('open');
+    if (section === 'overview') loadStats();
+    if (section === 'users') loadUsers();
+    if (section === 'jobs') loadJobs();
+  }
+
+  async function loadStats() {
+    try {
+      const s = await API.getAdminStats();
+      document.getElementById('stat-users').textContent = s.totalUsers;
+      document.getElementById('stat-workers').textContent = s.totalWorkers;
+      document.getElementById('stat-employers').textContent = s.totalEmployers;
+      document.getElementById('stat-jobs').textContent = s.totalJobs;
+      document.getElementById('stat-applications').textContent = s.totalApplications;
+    } catch(e) {}
+  }
+
+  async function loadUsers() {
+    const tbody = document.getElementById('users-tbody');
+    try {
+      const { users } = await API.getAllUsers();
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td><strong>${u.name}</strong></td>
+          <td>${u.email}</td>
+          <td><span class="status-badge ${u.role==='worker'?'status-Accepted':'status-Reviewed'}">${u.role}</span></td>
+          <td>${u.location || '-'}</td>
+          <td>${formatDate(u.createdAt)}</td>
+          <td>
+            ${u.isActive ? `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u._id}')">Deactivate</button>` : '<span style="color:red">Inactive</span>'}
+          </td>
+        </tr>
+      `).join('');
+    } catch(e) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:red;">Error loading users.</td></tr>';
+    }
+  }
+
+  async function loadJobs() {
+    const tbody = document.getElementById('jobs-tbody');
+    try {
+      const { jobs } = await API.getAllJobsAdmin();
+      tbody.innerHTML = jobs.map(j => `
+        <tr>
+          <td><strong>${j.title}</strong></td>
+          <td>${j.employer?.companyName || j.employer?.name || '-'}</td>
+          <td>${j.location}</td>
+          <td>₹ ${j.salary}</td>
+          <td>${formatDate(j.createdAt)}</td>
+          <td><span class="status-badge ${j.isActive?'status-Accepted':'status-Rejected'}">${j.isActive?'Active':'Removed'}</span></td>
+          <td>
+            ${j.isActive ? `<button class="btn btn-danger btn-sm" onclick="deleteJob('${j._id}')">Remove</button>` : '-'}
+          </td>
+        </tr>
+      `).join('');
+    } catch(e) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Error loading jobs.</td></tr>';
+    }
+  }
+
+  async function deleteUser(id) {
+    if (!confirm('Deactivate this user?')) return;
+    try {
+      await API.deleteUserAdmin(id);
+      showAlert('User deactivated.', 'success');
+      loadUsers();
+    } catch(e) { showAlert(e.message, 'error'); }
+  }
+
+  async function deleteJob(id) {
+    if (!confirm('Remove this job?')) return;
+    try {
+      await API.deleteJobAdmin(id);
+      showAlert('Job removed.', 'success');
+      loadJobs();
+    } catch(e) { showAlert(e.message, 'error'); }
+  }
+
+  showSection('overview');
+</script>
+</body>
+</html>

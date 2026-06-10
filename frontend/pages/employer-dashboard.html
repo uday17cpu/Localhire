@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employer Dashboard – LocalHire</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+      <a href="/" class="navbar-logo">Local<span>Hire</span></a>
+    </div>
+    <div class="navbar-links">
+      <span class="nav-user-name" id="nav-user"></span>
+      <a href="#" id="nav-logout" class="btn btn-outline btn-sm">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dashboard">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-user-name" id="sidebar-user-name">Loading...</div>
+      <div class="sidebar-user-role" id="sidebar-user-role">Employer</div>
+    </div>
+    <nav class="sidebar-menu">
+      <a href="#" id="nav-overview" onclick="showSection('overview')">🏠 Overview</a>
+      <a href="#" id="nav-post-job" onclick="showSection('post-job')">➕ Post a Job</a>
+      <a href="#" id="nav-my-jobs" onclick="showSection('my-jobs')">📋 My Jobs</a>
+      <a href="#" id="nav-applications" onclick="showSection('applications')">📨 Applications</a>
+      <a href="#" id="nav-workers" onclick="showSection('workers')">👥 Browse Workers</a>
+      <a href="#" id="nav-profile" onclick="showSection('profile')">🏢 Company Profile</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div id="alert-container"></div>
+
+    <!-- OVERVIEW -->
+    <div id="section-overview">
+      <div class="page-header"><h2>Employer Dashboard</h2><p>Manage your job postings and find the right workers</p></div>
+      <div class="admin-stats">
+        <div class="admin-stat-card"><div class="admin-stat-number" id="stat-jobs">-</div><div class="admin-stat-label">Jobs Posted</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-number" id="stat-apps">-</div><div class="admin-stat-label">Applications Received</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-number" id="stat-accepted">-</div><div class="admin-stat-label">Accepted</div></div>
+      </div>
+      <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:20px;">
+        <button class="btn btn-primary" onclick="showSection('post-job')">➕ Post New Job</button>
+        <button class="btn btn-outline" onclick="showSection('workers')">👥 Browse Workers</button>
+      </div>
+    </div>
+
+    <!-- POST JOB -->
+    <div id="section-post-job" class="hidden">
+      <div class="page-header"><h2>Post a New Job</h2><p>Fill in the details to find the right worker</p></div>
+      <div class="profile-card">
+        <form id="post-job-form">
+          <div class="form-row">
+            <div class="form-group"><label>Job Title *</label><input class="form-control" id="job-title" placeholder="e.g. Part-time Math Teacher" required /></div>
+            <div class="form-group">
+              <label>Category *</label>
+              <select class="form-control" id="job-category" required>
+                <option value="">Select Category...</option>
+                <option>Teaching</option><option>Sales</option><option>Delivery</option>
+                <option>Security</option><option>Cleaning</option><option>Cooking</option>
+                <option>Helper</option><option>Driver</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Salary / Pay *</label><input class="form-control" id="job-salary" placeholder="e.g. ₹8000/month or ₹500/day" required /></div>
+            <div class="form-group">
+              <label>Job Type *</label>
+              <select class="form-control" id="job-duration" required>
+                <option value="">Select Type...</option>
+                <option>Full-time</option><option>Part-time</option>
+                <option>Contract</option><option>Temporary</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Location *</label><input class="form-control" id="job-location" placeholder="e.g. Meerut, UP" required /></div>
+          <div class="form-group"><label>Job Description *</label><textarea class="form-control" id="job-description" rows="4" placeholder="Describe the job, working hours, requirements..." required></textarea></div>
+          <div class="form-group">
+            <label>Skills Required (type and press Enter)</label>
+            <div class="tags-input" id="job-skills-tags"><input type="text" id="job-skills-input" placeholder="e.g. Teaching, English, Excel..." /></div>
+          </div>
+          <div class="form-group"><label>Application Deadline (Optional)</label><input type="date" class="form-control" id="job-deadline" /></div>
+          <button type="submit" class="btn btn-primary">Post Job 🚀</button>
+        </form>
+        <div id="post-job-alert" style="margin-top:15px;"></div>
+      </div>
+    </div>
+
+    <!-- MY JOBS -->
+    <div id="section-my-jobs" class="hidden">
+      <div class="page-header"><h2>My Job Postings</h2><p>Manage jobs you have posted</p></div>
+      <div id="my-jobs-list"><div class="spinner">Loading...</div></div>
+    </div>
+
+    <!-- APPLICATIONS RECEIVED -->
+    <div id="section-applications" class="hidden">
+      <div class="page-header"><h2>Applications Received</h2><p>Review and respond to worker applications</p></div>
+      <div id="applications-list"><div class="spinner">Loading...</div></div>
+    </div>
+
+    <!-- BROWSE WORKERS -->
+    <div id="section-workers" class="hidden">
+      <div class="page-header"><h2>Browse Workers</h2><p>Find the right person for your job</p></div>
+      <div class="filter-bar">
+        <input type="text" id="worker-location" placeholder="📍 Filter by location" />
+        <input type="text" id="worker-skill" placeholder="🔧 Filter by skill" />
+        <button class="btn btn-primary" onclick="loadWorkers()">Search</button>
+      </div>
+      <div id="workers-list"><div class="spinner">Loading workers...</div></div>
+    </div>
+
+    <!-- COMPANY PROFILE -->
+    <div id="section-profile" class="hidden">
+      <div class="page-header"><h2>Company Profile</h2><p>Help workers know about your organisation</p></div>
+      <div class="profile-card" id="company-profile-content"><div class="spinner">Loading...</div></div>
+    </div>
+  </main>
+</div>
+
+<!-- Worker Detail Modal -->
+<div id="worker-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('worker-modal').classList.add('hidden')">×</button>
+    <div id="worker-modal-content"></div>
+  </div>
+</div>
+
+<!-- Match Workers Modal -->
+<div id="match-modal" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:600px;">
+    <button class="modal-close" onclick="document.getElementById('match-modal').classList.add('hidden')">×</button>
+    <h3>🎯 Matched Workers</h3>
+    <div id="match-list"><div class="spinner">Finding matches...</div></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+  if (!isLoggedIn()) window.location.href = '/pages/login.html';
+  const currentUser = getUser();
+  if (currentUser && currentUser.role !== 'employer') window.location.href = '/pages/worker-dashboard.html';
+
+  setupSidebarUser();
+  setupMobileSidebar();
+  document.getElementById('nav-user').textContent = `👋 ${currentUser?.name}`;
+  document.getElementById('nav-logout').onclick = logout;
+
+  let skillsTagsHandler = null;
+
+  function showSection(section) {
+    document.querySelectorAll('[id^="section-"]').forEach(el => el.classList.add('hidden'));
+    document.getElementById(`section-${section}`).classList.remove('hidden');
+    document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+    document.getElementById(`nav-${section}`)?.classList.add('active');
+    document.getElementById('sidebar').classList.remove('open');
+
+    if (section === 'overview') loadOverview();
+    if (section === 'my-jobs') loadMyJobs();
+    if (section === 'applications') loadApplications();
+    if (section === 'workers') loadWorkers();
+    if (section === 'profile') loadCompanyProfile();
+    if (section === 'post-job' && !skillsTagsHandler) {
+      skillsTagsHandler = setupTagsInput('job-skills-input', 'job-skills-tags');
+    }
+  }
+
+  async function loadOverview() {
+    try {
+      const [{ jobs }, { applications }] = await Promise.all([API.getMyJobs(), API.getReceivedApplications()]);
+      document.getElementById('stat-jobs').textContent = jobs.length;
+      document.getElementById('stat-apps').textContent = applications.length;
+      document.getElementById('stat-accepted').textContent = applications.filter(a => a.status === 'Accepted').length;
+    } catch(e) {}
+  }
+
+  async function loadMyJobs() {
+    const list = document.getElementById('my-jobs-list');
+    list.innerHTML = '<div class="spinner">Loading...</div>';
+    try {
+      const { jobs } = await API.getMyJobs();
+      if (!jobs.length) {
+        list.innerHTML = `<div class="empty-state"><div class="icon">📋</div><h3>No jobs posted yet</h3><button class="btn btn-primary mt-2" onclick="showSection('post-job')">Post Your First Job</button></div>`;
+        return;
+      }
+      list.innerHTML = jobs.map(job => `
+        <div class="job-card">
+          <div class="job-card-header">
+            <div>
+              <div class="job-title">${job.title}</div>
+              <div class="job-company">${job.category} • ${formatDate(job.createdAt)}</div>
+            </div>
+            <span class="job-salary">₹ ${job.salary}</span>
+          </div>
+          <div class="job-meta">
+            <span>📍 ${job.location}</span>
+            <span>⏰ ${job.duration}</span>
+            <span class="status-badge ${job.isActive ? 'status-Accepted' : 'status-Rejected'}">${job.isActive ? 'Active' : 'Inactive'}</span>
+          </div>
+          <div class="job-actions">
+            <button class="btn btn-sm btn-outline" onclick="showMatchedWorkers('${job._id}', '${job.title.replace(/'/g,"\\'")}')">🎯 Find Matches</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteJob('${job._id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) {
+      list.innerHTML = '<div class="alert alert-error">Error loading jobs.</div>';
+    }
+  }
+
+  async function loadApplications() {
+    const list = document.getElementById('applications-list');
+    list.innerHTML = '<div class="spinner">Loading...</div>';
+    try {
+      const { applications } = await API.getReceivedApplications();
+      if (!applications.length) {
+        list.innerHTML = `<div class="empty-state"><div class="icon">📨</div><h3>No applications yet</h3><p>Post jobs to start receiving applications</p></div>`;
+        return;
+      }
+      list.innerHTML = applications.map(app => `
+        <div class="application-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="job-title">${app.worker?.name || 'Worker'}</div>
+              <div class="job-company">For: ${app.job?.title || 'Job'} • Applied ${formatDate(app.appliedAt)}</div>
+              <div class="job-meta mt-1">
+                <span>📍 ${app.worker?.location || 'N/A'}</span>
+                <span>📞 ${app.worker?.phone || 'N/A'}</span>
+              </div>
+              ${app.worker?.skills?.length ? `<div class="job-skills mt-1">${app.worker.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>` : ''}
+              ${app.coverMessage ? `<p style="margin-top:8px; font-style:italic; color:var(--text-gray); font-size:0.9rem;">"${app.coverMessage}"</p>` : ''}
+            </div>
+            <span class="status-badge status-${app.status}">${app.status}</span>
+          </div>
+          <div class="job-actions">
+            <button class="btn btn-sm btn-outline" onclick="viewWorkerDetail('${app.worker?._id}')">View Profile</button>
+            <button class="btn btn-sm btn-secondary" onclick="updateStatus('${app._id}', 'Accepted')">✅ Accept</button>
+            <button class="btn btn-sm btn-danger" onclick="updateStatus('${app._id}', 'Rejected')">❌ Reject</button>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) {
+      list.innerHTML = '<div class="alert alert-error">Error loading applications.</div>';
+    }
+  }
+
+  async function loadWorkers() {
+    const list = document.getElementById('workers-list');
+    list.innerHTML = '<div class="spinner">Loading...</div>';
+    try {
+      const filters = {};
+      const loc = document.getElementById('worker-location')?.value;
+      const skill = document.getElementById('worker-skill')?.value;
+      if (loc) filters.location = loc;
+      if (skill) filters.skill = skill;
+      const { workers } = await API.getWorkers(filters);
+      if (!workers.length) {
+        list.innerHTML = `<div class="empty-state"><div class="icon">👥</div><h3>No workers found</h3><p>Try different filters</p></div>`;
+        return;
+      }
+      list.innerHTML = workers.map(w => `
+        <div class="worker-card">
+          <div class="worker-avatar">${getInitials(w.name)}</div>
+          <div class="worker-info">
+            <div class="worker-name">${w.name}</div>
+            <div class="worker-exp">${w.experience || 'Experience not mentioned'} • ${w.availability || 'Flexible'}</div>
+            <div class="job-meta mt-1"><span>📍 ${w.location || 'Location N/A'}</span></div>
+            ${w.skills?.length ? `<div class="job-skills mt-1">${w.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>` : ''}
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="viewWorkerDetail('${w._id}')">View Profile</button>
+        </div>
+      `).join('');
+    } catch(e) {
+      list.innerHTML = '<div class="alert alert-error">Error loading workers.</div>';
+    }
+  }
+
+  async function viewWorkerDetail(workerId) {
+    if (!workerId) return;
+    document.getElementById('worker-modal').classList.remove('hidden');
+    document.getElementById('worker-modal-content').innerHTML = '<div class="spinner">Loading...</div>';
+    try {
+      const { user: w } = await API.getProfile(workerId);
+      document.getElementById('worker-modal-content').innerHTML = `
+        <div style="display:flex; gap:15px; align-items:center; margin-bottom:20px;">
+          <div class="profile-avatar" style="width:60px;height:60px;font-size:1.5rem;">${getInitials(w.name)}</div>
+          <div><h3>${w.name}</h3><div style="color:var(--text-gray)">${w.email}</div></div>
+        </div>
+        <div class="job-meta">
+          ${w.phone ? `<span>📞 ${w.phone}</span>` : ''}
+          ${w.location ? `<span>📍 ${w.location}</span>` : ''}
+          ${w.availability ? `<span>🕐 ${w.availability}</span>` : ''}
+        </div>
+        ${w.experience ? `<p style="margin-top:12px;"><strong>Experience:</strong> ${w.experience}</p>` : ''}
+        ${w.bio ? `<p style="margin-top:8px; color:var(--text-gray); font-style:italic;">${w.bio}</p>` : ''}
+        ${w.skills?.length ? `<div class="job-skills" style="margin-top:12px;">${w.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>` : ''}
+      `;
+    } catch(e) {
+      document.getElementById('worker-modal-content').innerHTML = '<div class="alert alert-error">Error loading profile.</div>';
+    }
+  }
+
+  async function showMatchedWorkers(jobId, jobTitle) {
+    document.getElementById('match-modal').classList.remove('hidden');
+    document.getElementById('match-list').innerHTML = '<div class="spinner">Finding matches...</div>';
+    try {
+      const { matches } = await API.getMatchedWorkers(jobId);
+      if (!matches.length) {
+        document.getElementById('match-list').innerHTML = '<div class="empty-state"><div class="icon">😕</div><h3>No strong matches found</h3><p>Browse all workers instead</p></div>';
+        return;
+      }
+      document.getElementById('match-list').innerHTML = `<p style="margin-bottom:15px; color:var(--text-gray);">Top matches for: <strong>${jobTitle}</strong></p>` + 
+        matches.map(({ worker: w, score, reasons }) => `
+          <div class="match-card" style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+              <div><strong>${w.name}</strong><div style="color:var(--text-gray); font-size:0.85rem;">📍 ${w.location||'N/A'} • ${w.experience||'N/A'}</div></div>
+              <span class="match-score">${Math.round(score)}% Match</span>
+            </div>
+            <div class="match-reasons">${reasons.map(r=>`<span class="match-reason">${r}</span>`).join('')}</div>
+            ${w.skills?.length ? `<div class="job-skills" style="margin-top:8px;">${w.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>` : ''}
+          </div>
+        `).join('');
+    } catch(e) {
+      document.getElementById('match-list').innerHTML = '<div class="alert alert-error">Error finding matches.</div>';
+    }
+  }
+
+  async function updateStatus(appId, status) {
+    try {
+      await API.updateApplicationStatus(appId, status);
+      showAlert(`Application ${status}!`, 'success');
+      loadApplications();
+    } catch(e) {
+      showAlert(e.message, 'error');
+    }
+  }
+
+  async function deleteJob(jobId) {
+    if (!confirm('Are you sure you want to remove this job?')) return;
+    try {
+      await API.deleteJob(jobId);
+      showAlert('Job removed.', 'success');
+      loadMyJobs();
+    } catch(e) {
+      showAlert(e.message, 'error');
+    }
+  }
+
+  async function loadCompanyProfile() {
+    const container = document.getElementById('company-profile-content');
+    container.innerHTML = '<div class="spinner">Loading...</div>';
+    try {
+      const { user } = await API.getMe();
+      container.innerHTML = `
+        <div class="profile-header">
+          <div class="profile-avatar" style="background:var(--secondary);">${getInitials(user.companyName || user.name)}</div>
+          <div>
+            <h3>${user.companyName || user.name}</h3>
+            <div style="color:var(--text-gray)">${user.email}</div>
+            <div class="profile-tags">
+              ${user.location ? `<span class="skill-tag">📍 ${user.location}</span>` : ''}
+              ${user.companyType ? `<span class="skill-tag">🏢 ${user.companyType}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        ${user.companyDescription ? `<p style="color:var(--text-gray); margin-bottom:20px;">${user.companyDescription}</p>` : ''}
+        <button class="btn btn-primary" onclick="showEditCompany()">✏️ Edit Profile</button>
+        <div id="edit-company-form" class="hidden" style="margin-top:25px; border-top:1px solid var(--border); padding-top:25px;">
+          <h3 style="margin-bottom:20px;">Edit Company Info</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Your Name</label><input class="form-control" id="edit-name" value="${user.name||''}" /></div>
+            <div class="form-group"><label>Phone</label><input class="form-control" id="edit-phone" value="${user.phone||''}" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Company / College Name</label><input class="form-control" id="edit-company-name" value="${user.companyName||''}" /></div>
+            <div class="form-group">
+              <label>Organisation Type</label>
+              <select class="form-control" id="edit-company-type">
+                ${['Business','College','School','NGO','Other'].map(t=>`<option ${user.companyType===t?'selected':''}>${t}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Location</label><input class="form-control" id="edit-location" value="${user.location||''}" /></div>
+          <div class="form-group"><label>About Your Organisation</label><textarea class="form-control" id="edit-description" rows="3" placeholder="Tell workers about your business...">${user.companyDescription||''}</textarea></div>
+          <button class="btn btn-primary" onclick="saveCompanyProfile()">Save Changes</button>
+          <button class="btn btn-outline" onclick="document.getElementById('edit-company-form').classList.add('hidden')" style="margin-left:10px;">Cancel</button>
+          <div id="company-alert" style="margin-top:10px;"></div>
+        </div>
+      `;
+    } catch(e) {}
+  }
+
+  function showEditCompany() {
+    document.getElementById('edit-company-form').classList.remove('hidden');
+  }
+
+  async function saveCompanyProfile() {
+    try {
+      await API.updateProfile({
+        name: document.getElementById('edit-name').value,
+        phone: document.getElementById('edit-phone').value,
+        companyName: document.getElementById('edit-company-name').value,
+        companyType: document.getElementById('edit-company-type').value,
+        location: document.getElementById('edit-location').value,
+        companyDescription: document.getElementById('edit-description').value,
+      });
+      showAlert('Profile saved!', 'success', 'company-alert');
+      setTimeout(() => loadCompanyProfile(), 1500);
+    } catch(e) {
+      showAlert(e.message, 'error', 'company-alert');
+    }
+  }
+
+  // Post Job Form Submit
+  document.getElementById('post-job-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const data = {
+        title: document.getElementById('job-title').value,
+        category: document.getElementById('job-category').value,
+        salary: document.getElementById('job-salary').value,
+        duration: document.getElementById('job-duration').value,
+        location: document.getElementById('job-location').value,
+        description: document.getElementById('job-description').value,
+        skillsRequired: skillsTagsHandler ? skillsTagsHandler.getTags() : [],
+        deadline: document.getElementById('job-deadline').value || undefined,
+      };
+      await API.postJob(data);
+      showAlert('Job posted successfully! 🎉', 'success', 'post-job-alert');
+      e.target.reset();
+      if (skillsTagsHandler) skillsTagsHandler.setTags([]);
+      setTimeout(() => showSection('my-jobs'), 1500);
+    } catch(err) {
+      showAlert(err.message, 'error', 'post-job-alert');
+    }
+  });
+
+  showSection('overview');
+</script>
+</body>
+</html>

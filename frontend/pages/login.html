@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – LocalHire</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="navbar-logo">Local<span>Hire</span></a>
+    <div class="navbar-links">
+      <a href="/pages/signup.html">New here? Sign Up</a>
+    </div>
+  </div>
+</nav>
+
+<div class="form-page">
+  <div class="form-card">
+    <h2>Welcome Back! 👋</h2>
+    <p>Login to your LocalHire account</p>
+
+    <div id="alert-container"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" class="form-control" placeholder="ramesh@email.com" required />
+      </div>
+       <div class="form-group">
+  <label for="password">Password</label>
+   </div>
+
+      <div class="password-wrapper">
+      <input type="password" id="password" class="form-control" placeholder="Your password" required />
+      <span class="toggle-password" onclick="togglePassword()">👁</span>
+      </div>
+
+        
+      <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+        Login
+      </button>
+    </form>
+
+    <!-- Demo accounts info -->
+    <div class="alert alert-info mt-2" style="font-size:0.85rem;">
+      <strong>Demo Admin:</strong> admin@localhire.com / admin123<br>
+      (Setup admin account first via the instructions in README)
+    </div>
+
+    <div class="form-link">
+      Don't have an account? <a href="/pages/signup.html">Sign up for free</a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+  if (isLoggedIn()) {
+    const user = getUser();
+    window.location.href = user.role === 'worker' ? '/pages/worker-dashboard.html' : 
+                           user.role === 'employer' ? '/pages/employer-dashboard.html' : '/pages/admin.html';
+  }
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    btn.textContent = 'Logging in...';
+    btn.disabled = true;
+
+    try {
+      const result = await API.login({
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+      });
+
+      saveAuth(result.token, result.user);
+      showAlert('Login successful! Redirecting...', 'success');
+      
+      setTimeout(() => {
+        if (result.user.role === 'worker') window.location.href = '/pages/worker-dashboard.html';
+        else if (result.user.role === 'employer') window.location.href = '/pages/employer-dashboard.html';
+        else window.location.href = '/pages/admin.html';
+      }, 800);
+    } catch (error) {
+      showAlert(error.message, 'error');
+      btn.textContent = 'Login';
+      btn.disabled = false;
+    }
+  });
+</script>
+<script>
+function togglePassword() {
+  const password = document.getElementById("password");
+
+  if (password.type === "password") {
+    password.type = "text";
+  } else {
+    password.type = "password";
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalHire – Find Work, Hire Helpers</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .features { background: white; }
+    .categories { padding: 60px 20px; background: var(--bg-light); }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 15px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .cat-item {
+      background: white;
+      border-radius: 10px;
+      padding: 20px 10px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      color: var(--text-dark);
+      display: block;
+    }
+    .cat-item:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(255,107,53,0.2); color: var(--primary); }
+    .cat-icon { font-size: 2rem; display: block; margin-bottom: 8px; }
+    .cat-name { font-size: 0.85rem; font-weight: 600; }
+    .testimonials { padding: 60px 20px; background: white; }
+    .testimonial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; max-width: 900px; margin: 0 auto; }
+    .testimonial-card { background: var(--bg-light); padding: 25px; border-radius: 10px; border-left: 4px solid var(--primary); }
+    .testimonial-text { font-style: italic; color: var(--text-gray); margin-bottom: 15px; }
+    .testimonial-author { font-weight: 700; }
+    .testimonial-role { color: var(--text-gray); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="navbar-logo">Local<span>Hire</span></a>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" style="display:none">☰</button>
+      <div class="navbar-links">
+        <a href="/pages/login.html" id="nav-login">Login</a>
+        <span class="nav-user-name hidden" id="nav-user"></span>
+        <a href="#" id="nav-dashboard" class="hidden">Dashboard</a>
+        <a href="#" id="nav-logout" class="hidden btn btn-outline btn-sm">Logout</a>
+        <a href="/pages/signup.html" id="nav-signup" class="btn btn-primary btn-sm">Get Started</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container">
+    <h1>Apna Kaam, Apna <span>LocalHire</span> 🙏</h1>
+    <p>India's simplest platform to connect local workers and part-time teachers with businesses and colleges in your area</p>
+    <div class="hero-buttons">
+      <a href="/pages/signup.html?role=worker" class="hero-btn hero-btn-find">🔍 Find Work</a>
+      <a href="/pages/signup.html?role=employer" class="hero-btn hero-btn-hire">👔 Hire Helper</a>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  <div class="stats-bar-inner">
+    <div class="stat-item">
+      <span class="stat-number">500+</span>
+      <span class="stat-label">Active Workers</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">200+</span>
+      <span class="stat-label">Jobs Posted</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">50+</span>
+      <span class="stat-label">Cities</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">95%</span>
+      <span class="stat-label">Satisfaction</span>
+    </div>
+  </div>
+</div>
+
+<!-- Job Categories -->
+<section class="categories">
+  <div class="container">
+    <h2 class="section-title">Popular Job Categories</h2>
+    <p class="section-subtitle">Find opportunities in your field</p>
+    <div class="cat-grid">
+      <a href="/pages/signup.html" class="cat-item"><span class="cat-icon">📚</span><span class="cat-name">Teaching</span></a>
+      <a href="/pages/signup.html" class="cat-item"><span class="cat-icon">🚗</span><span class="cat-name">Driver</span></a>
+      <a href="/pages/signup.html" class="cat-item"><span class="cat-icon">🔧</span><span class="cat-name">Helper</span></a>
+      <a href="/pages/signup.html" class="cat-item"><span class="cat-icon">🛒</span><span class="cat-name">Sales</span></a>
+      <a href="/pages/signup.html" class="cat-item"><span class="cat-icon">🍳</span><span class="cat-name">Cooking</span></a>
+      <a href="/pages/signup.html" class="cat-item"><span class="cat-icon">📦</span><span class="cat-name">Delivery</span></a>
+      <a href="/pages/signup.html" class="cat-item"><span class="cat-icon">🔒</span><span class="cat-name">Security</span></a>
+      <a href="/pages/signup.html" class="cat-item"><span class="cat-icon">🧹</span><span class="cat-name">Cleaning</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="section features">
+  <div class="container">
+    <h2 class="section-title">Kaise Kaam Karta Hai? (How It Works)</h2>
+    <p class="section-subtitle">Simple 3 step process to get started</p>
+    <div class="cards-grid">
+      <div class="card">
+        <span class="card-icon">📝</span>
+        <h3>1. Register Karein</h3>
+        <p>Create your free account as a Worker/Teacher or as a Business/College employer in just 2 minutes</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔍</span>
+        <h3>2. Connect Karein</h3>
+        <p>Workers browse and apply to jobs. Employers post jobs and browse worker profiles in their area</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">✅</span>
+        <h3>3. Kaam Shuru Karein</h3>
+        <p>Get matched, connect directly, and start working. Payment is arranged directly between parties</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials">
+  <div class="container">
+    <h2 class="section-title">Logon Ki Baat (What People Say)</h2>
+    <div class="testimonial-grid">
+      <div class="testimonial-card">
+        <p class="testimonial-text">"Maine LocalHire se part-time teaching job dhundhi aur 2 din mein kaam mil gaya. Bahut aasaan hai!"</p>
+        <div class="testimonial-author">Priya Sharma</div>
+        <div class="testimonial-role">Part-time Teacher, Meerut</div>
+      </div>
+      <div class="testimonial-card">
+        <p class="testimonial-text">"Our shop needed a part-time helper and LocalHire found us the perfect person from our locality in 1 day."</p>
+        <div class="testimonial-author">Rakesh Agarwal</div>
+        <div class="testimonial-role">Shop Owner, Ghaziabad</div>
+      </div>
+      <div class="testimonial-card">
+        <p class="testimonial-text">"Driver ki zaroorat thi apne business ke liye. LocalHire pe posting ki aur same day mein qualified driver mila!"</p>
+        <div class="testimonial-author">Sunita Verma</div>
+        <div class="testimonial-role">Business Owner, Delhi</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color:white; text-align:center; margin-top:0; padding:60px 20px;">
+  <h2 style="font-size:2rem; margin-bottom:15px;">Aaj Hi Shuru Karein! 🚀</h2>
+  <p style="opacity:0.9; margin-bottom:30px; font-size:1.1rem;">Join thousands of people already using LocalHire</p>
+  <a href="/pages/signup.html" class="hero-btn hero-btn-hire">Create Free Account</a>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>🏠 LocalHire – Connecting Local Communities | Made with ❤️ for India</p>
+  <p style="margin-top:8px;">© 2026 LocalHire. All rights reserved.</p>
+</footer>
+
+<script src="/js/api.js"></script>
+<script>
+  setupNavbar();
+  // If already logged in, hide "Get Started" and show dashboard
+  if (isLoggedIn()) {
+    const user = getUser();
+    document.getElementById('nav-signup').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
